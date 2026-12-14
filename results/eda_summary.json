@@ -1,0 +1,79 @@
+{
+  "period_eda": "2016–2018 (eğitim + doğrulama)",
+  "annual_twh": {
+    "2016": 274.9,
+    "2017": 290.0,
+    "2018": 292.2,
+    "2019": 291.1,
+    "2020": 291.0
+  },
+  "hourly_load_mwh_2016_2018": {
+    "min": 17796.0,
+    "mean": 32584.0,
+    "max": 49353.0
+  },
+  "min_hour": "2016-09-13 06:00:00",
+  "max_hour": "2018-08-02 14:00:00",
+  "daily_energy_vs_normal_weekday_pct": {
+    "Cumartesi": 95.8,
+    "Pazar": 85.6
+  },
+  "same_weekday_ratio_pct": {
+    "Bayram günü": {
+      "n_days": 21,
+      "mean_pct": 70.2,
+      "min_pct": 64.2
+    },
+    "Köprü (idari izin, tam gün)": {
+      "n_days": 4,
+      "mean_pct": 88.3,
+      "min_pct": 78.5
+    },
+    "Arife (yarım gün, hafta içi)": {
+      "n_days": 5,
+      "mean_pct": 82.0,
+      "min_pct": 73.9
+    },
+    "Tek günlük resmî tatil (hafta içi)": {
+      "n_days": 11,
+      "mean_pct": 88.9,
+      "min_pct": 79.7
+    },
+    "Bayram öncesi/sonrası 3 gün (tatil değil, hafta içi)": {
+      "n_days": 15,
+      "mean_pct": 96.4,
+      "min_pct": 91.6
+    },
+    "Ramazan (normal hafta içi)": {
+      "n_days": 57,
+      "mean_pct": 100.9,
+      "min_pct": 94.2
+    }
+  },
+  "peak_hour_weekday": {
+    "kış (Ara–Şub)": 11,
+    "yaz (Haz–Ağu)": 14
+  },
+  "acf": {
+    "acf_1": 0.96,
+    "acf_24": 0.841,
+    "acf_48": 0.742,
+    "acf_72": 0.693,
+    "acf_168": 0.844,
+    "acf_336": 0.8
+  },
+  "bayram_2018_naive168": {
+    "window": "2018-08-13–2018-09-02",
+    "naive168_mape_bayram_week_pct": 42.3,
+    "naive168_mape_week_after_pct": 25.7,
+    "naive168_mape_normal_week_before_pct": 3.4
+  },
+  "covid_apr_may_2020_vs_2019_pct": -16.1,
+  "figures": [
+    "results/figures/01_seri_ve_bolmeler.png",
+    "results/figures/02_gun_tipi_profili.png",
+    "results/figures/03_saat_ay_isi_haritasi.png",
+    "results/figures/04_bayram_etkisi_kurban2018.png",
+    "results/figures/05_otokorelasyon.png"
+  ]
+}

@@ -49,3 +49,17 @@ ile işaretleniyor. Başka eksik, tekrar veya sıfır yok: 43.848 / 43.848 saat.
 | `total`, `*_market` | Kaynak bazında piyasa üretim programı (MWh) | kullanılmıyor |
 | `total_resm`, `*_resm` | YEKDEM yenilenebilir üretim (MWh) | kullanılmıyor |
 | `MCP_TL/USD/EUR` | Gün öncesi piyasa takas fiyatı | kullanılmıyor |
+
+## 3. Tatil takvimi — `holidays` paketi + `bridge_days.csv`
+
+- **Resmî tatil ve yarım gün:** `holidays.Turkey(categories=("public",))` ve `("half_day",)` (paket v0.110, MIT).
+  Yarım gün (arife, 28 Ekim) yalnızca saat ≥ 13 için işaretlenir. 2019 test yılı tarihleri araştırma
+  raporundaki tabloyla birebir doğrulandı.
+- **Köprü (idari izin) günleri:** `bridge_days.csv` elle derlendi; `holidays` paketinde yok. Sütunlar:
+  `date`, `scope` (`full` = tam gün, `morning` = saat < 13; öğleden sonrası zaten yarım gün tatil), `event`,
+  `source` (basın haberi). Tümü bayramdan haftalar önce ilan edildi; tahmin anında bilinen bilgidir.
+  2016 Ramazan satırları Oturum 2'de veriden fark edildi (8 Temmuz tüketimi aynı hafta gününün %79'u) ve
+  9 Haziran 2016 genelgesiyle doğrulandı. Kaynak bulunamayan uzatmaları (2017–2018 Ramazan, 2019 Kurban)
+  `bayram_window` (±3 gün) özelliği yakalar; veride de belirgin bir düşüş yok.
+- **Ramazan ayı:** başlangıçlar `src/features.py` içinde (Diyanet; Ümmülkurâ takvimiyle çapraz kontrol),
+  bitiş = Ramazan Bayramı'nın 1. gününden önceki gün.

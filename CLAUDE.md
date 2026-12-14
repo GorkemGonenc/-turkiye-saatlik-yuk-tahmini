@@ -12,6 +12,8 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 
 ## Doğrulama komutları
 - Veri: `python -m src.data` (→ `results/data_validation.md`)
+- Özellikler/EDA: `python -m src.eda` (→ `results/figures/01–05`, `results/eda_summary.md`);
+  sızıntı: `python -c "from src import features; assert features.leakage_test()"`
 - Uçtan uca: `jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb`
   (Colab CPU'da < 30 dk hedefi)
 
@@ -28,5 +30,7 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 - Tohum 42; Keras: `keras.utils.set_random_seed(42)`, `recurrent_dropout` yok.
 
 ## Düzen
-`src/data.py` (yükleme/doğrulama) · `src/features.py` · `src/models.py` · `src/evaluate.py`
+`src/data.py` (yükleme/doğrulama) · `src/features.py` (özellikler, `SPLITS`, `xy`) · `src/eda.py` ·
+`src/viz.py` (stil + sabit `MODEL_COLORS`; yeni figürler bunu kullanır) · `src/models.py` · `src/evaluate.py`
+Köprü günleri `data/bridge_days.csv` (kaynaklı; yalnızca ilan edilmiş idari izinler).
 `notebooks/01_forecasting.ipynb` mantığı `src/`'den çağırır. Sonuçlar `results/`.
