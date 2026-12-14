@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import NullFormatter
 
 from src import viz
 from src.viz import INK, INK2, MODEL_COLORS, MODEL_LABELS, tr_num
@@ -73,6 +74,9 @@ def fig_training_curves(histories: dict[str, list[dict]]) -> Path:
             ax.plot(b + 1, h["val_loss"][b], "o", ms=4.5, mfc="white", mec=INK, mew=1.0,
                     label="En iyi epoch" if i == 0 else None)
         ax.set_yscale("log")
+        ax.set_yticks([0.02, 0.03, 0.05, 0.1, 0.2, 0.4])
+        ax.yaxis.set_minor_formatter(NullFormatter())
+        viz.tr_axis(ax.yaxis)
         ax.set_title(MODEL_LABELS[name] + f" ({len(histories[name])} tohum)")
         ax.set_xlabel("Epoch")
         ax.legend(loc="upper right")

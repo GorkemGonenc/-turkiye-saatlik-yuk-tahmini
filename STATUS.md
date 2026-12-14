@@ -1,6 +1,43 @@
 # STATUS — kod tarafının tek doğruluk kaynağı
 
-Son güncelleme: 2026-12-14 · Oturum 3/7 tamamlandı
+Son güncelleme: 2026-12-14 · Oturum 4/7 tamamlandı
+
+## Oturum 4 — GRU ve LSTM ✅
+
+**Yapılanlar**
+- `src/deep.py` (`python -m src.deep`): günlük örnekler (D günü 00:00 orijini; eğitim 724, doğrulama 365, test 365,
+  stres 366 gün). Dizi girdisi D-7 00:00 … D-1 23:00 (168 sa × 6 kanal: ölçekli yük, saat/gün sin-cos, tatil bayrağı);
+  hedef günün önceden bilinen 40 değerlik takvim vektörü (24 saatlik tatil bayrağı, gün one-hot, yılın günü sin/cos,
+  bayram/öncesi/sonrası, Ramazan, resmî tatil, arife, köprü). `(168,6) → GRU|LSTM(64) → Dropout(0,2) → concat → Dense(24)`.
+  Huber, Adam 1e-3, batch 64, ≤100 epoch, `EarlyStopping(patience=8, restore_best_weights=True)` 2018'de.
+  Ölçek yalnızca 2016–2017 eğitim saatlerinden. Parametre: GRU 16.344, LSTM 20.696. Tohumlar 42/43/44.
+- Sızıntı denetimi: her örnekte girdinin son saati < hedef günün 00:00'ı (assert).
+- **Tekrarlanabilirlik:** `set_random_seed` + `enable_op_determinism`; aynı tohumla iki eğitim birebir aynı
+  (`check_reproducible`), ayrıca iki ayrı süreçte `metrics.csv` ve `predictions.csv` bayt düzeyinde aynı ✅.
+- **Ablasyon** (`python -m src.deep --ablation`, ≈20 dk, yalnızca 2018 doğrulama MAPE'si; test seçimde kullanılmadı):
+
+  | Yapılandırma | GRU | LSTM | Ortalama |
+  |---|---|---|---|
+  | **plan** (seçilen) | %2,65 ± 0,26 | %2,72 ± 0,10 | **%2,68** |
+  | `level_norm` (pencere seviyesi normalizasyonu) | %2,91 ± 0,32 | %2,50 ± 0,12 | %2,71 |
+  | `reduce_lr` (ReduceLROnPlateau) | %3,00 ± 0,21 | %2,78 ± 0,04 | %2,89 |
+  | ikisi birlikte | %3,06 ± 0,06 | %2,69 ± 0,18 | %2,87 |
+
+  İki aileye tek yapılandırma uygulamak için ortalaması en iyi olan plan korundu. `level_norm` yalnızca LSTM'i iyileştiriyor.
+- `07_egitim_egrileri.png` (tohum başına eğitim/doğrulama Huber kaybı, en iyi epoch), `results/deep_histories.json`,
+  `results/deep_ablation.csv`. Notebook Bölüm 4; `nbconvert` uçtan uca hatasız (~4,6 dk, 2 çekirdek CPU).
+- Notebook temizliği: TensorFlow C++ günlükleri (`TF_CPP_MIN_LOG_LEVEL=3`, içe aktarmada stderr susturma) ve `predict()`
+  yeniden izleme uyarısı (doğrudan model çağrısı) giderildi; çıktıda stderr yok.
+
+**Bulgular**
+- 2019 test MAPE: GRU **%2,99 ± 0,28**, LSTM **%2,94 ± 0,12** → resmî planla (%2,89) başa baş, LightGBM'in (%2,26) gerisinde.
+  Literatürdeki beklentiyle uyumlu (tablo verisinde gradyan artırma ≥ RNN). Tohum ortalaması tahmin (topluluk) GRU %2,91, LSTM %2,90.
+- Normal gün: GRU %2,79, LSTM %2,75 (LightGBM %2,04); özel gün: GRU %5,54, LSTM %5,34 (resmî %3,96).
+- GRU tohum varyansı yüksek (test %2,71 / %3,02 / %3,26): 724 günlük örnek küçük, doğrulama kaybı gürültülü plato yapıyor;
+  42 tohumu 100 epoch sınırında (en iyi epoch 97).
+- 2020 stres: GRU %4,39, LSTM %4,26 (LightGBM %2,94, resmî %3,56). Nisan 2020 GRU %10,1, LSTM %8,1; sapma GRU +646 MWh
+  → derin modeller COVID seviye düşüşüne geç uyum sağlıyor (fazla tahmin). LightGBM kayan ortalamalarla daha hızlı uyuyor.
+- Sapma (2019): GRU +262 MWh, LSTM +1 MWh, LightGBM −92 MWh.
 
 ## Oturum 3 — Naive taban çizgileri + LightGBM ✅
 
@@ -83,10 +120,14 @@ Son güncelleme: 2026-12-14 · Oturum 3/7 tamamlandı
   `predictions_test.csv` yerine bu dosya kullanılır; Oturum 5 kırılımları buradan üretir.
 - (Oturum 3) `metrics.csv` alt kümeleri: `all`, `normal`, `special` (= tatil, arife, köprü, bayram ±3 gün; gün düzeyinde).
 - (Oturum 3) GRU/LSTM ayrı modülde (`src/deep.py`): TensorFlow içe aktarımı LightGBM akışını yavaşlatmasın.
+- (Oturum 4) GRU/LSTM yapılandırması: plan korundu (ablasyon, yalnızca 2018 doğrulama; `results/deep_ablation.csv`).
+  Raporda ablasyon tablosu "geliştirme denemeleri" olarak verilir.
+- (Oturum 4) Derin modellerde metrikler tohum başına hesaplanıp ort. ± std verilir; Oturum 5 kırılımları da bu şekilde
+  (tohum ortalaması topluluk tahmini yalnızca not).
 
 ## Metrikler
 
-Kaynak: `results/metrics.csv` (`python -m src.models`). 2019'da 8.760 kıyas saati.
+Kaynak: `results/metrics.csv` (`python -m src.models`, `python -m src.deep`). 2019'da 8.760 kıyas saati.
 
 | Model | 2018 doğr. MAPE | 2019 MAE (MWh) | 2019 RMSE | 2019 MAPE | 2019 normal gün | 2019 özel gün | 2020 stres MAPE |
 |---|---|---|---|---|---|---|---|
@@ -94,12 +135,14 @@ Kaynak: `results/metrics.csv` (`python -m src.models`). 2019'da 8.760 kıyas saa
 | Naive-168 (geçen hafta) | %4,68 | 1.754 | 2.883 | %5,42 | %4,27 | %19,80 | %5,18 |
 | Resmî plan (EPİAŞ) | %2,59 | 979 | 1.392 | %2,89 | %2,81 | %3,96 | %3,56 |
 | LightGBM | %2,07 | 748 | 1.088 | %2,26 | %2,04 | %5,05 | %2,94 |
+| GRU (3 tohum) | %2,64 | 992 | 1.389 | %2,99 ± 0,28 | %2,79 | %5,54 | %4,39 |
+| LSTM (3 tohum) | %2,72 | 973 | 1.287 | %2,94 ± 0,12 | %2,75 | %5,34 | %4,26 |
 
-## Sonraki adım — Oturum 4: GRU ve LSTM
+## Sonraki adım — Oturum 5: Değerlendirme ve hata analizi
 
-- `src/deep.py` (`python -m src.deep`): günlük örnekler (D günü 00:00 orijini), girdi D-7 00:00 … D-1 23:00
-  (168 sa × yük + saat/gün/tatil kanalları), hedef günün 24 saatlik takvim/tatil vektörü concat → Dense(24).
-  GRU(64) ana model + LSTM(64); Dropout 0,2; Huber; Adam 1e-3; batch 64; ≤100 epoch; `EarlyStopping(patience=8,
-  restore_best_weights=True)` 2018'de; ölçekleyici yalnızca eğitimde; tohumlar 42/43/44; `recurrent_dropout` yok.
-- Tahminler `gru_s42…`, `lstm_s42…` sütunlarıyla `predictions.csv`'ye; `metrics.csv` ort. ± std;
-  `07_egitim_egrileri.png`; notebook Bölüm 4; nbconvert hatasız.
+- `src/analysis.py` (`python -m src.analysis`), girdi yalnızca `results/predictions.csv` (yeniden eğitim yok):
+  saat/ufuk MAPE eğrisi (6 model), gün tipi (hafta içi / Cumartesi / Pazar / tatil-köprü-arife / bayram ±3),
+  2020 aylık MAPE, 2019 test haftası gerçek–tahmin (normal hafta + Ramazan Bayramı 2019 haftası) figürleri;
+  en kötü 10 gün tablosu; isteğe bağlı LightGBM–resmî plan ve LightGBM–GRU Diebold–Mariano testi.
+- README sonuç tablosu; `metrics.csv`, `eda_summary.md` ve rapor figürleri proje bilgi tabanına yüklenir.
+- İsteğe bağlı (zaman kalırsa): hava ablasyonu (Open-Meteo, t−24).

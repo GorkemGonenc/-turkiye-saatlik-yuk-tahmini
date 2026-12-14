@@ -15,7 +15,8 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 - Özellikler/EDA: `python -m src.eda` (→ `results/figures/01–05`, `results/eda_summary.md`);
   sızıntı: `python -c "from src import features; assert features.leakage_test()"`
 - Naive + LightGBM: `python -m src.models` (→ `results/predictions.csv`, `results/metrics.csv`, figür 06)
-- GRU/LSTM: `python -m src.deep` (→ aynı iki dosyaya kendi sütunları, figür 07)
+- GRU/LSTM: `python -m src.deep` (→ aynı iki dosyaya kendi sütunları, figür 07; ~4 dk);
+  yapılandırma ablasyonu `python -m src.deep --ablation` (~20 dk, yalnızca 2018 doğrulama)
 - Uçtan uca: `jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb`
   (Colab CPU'da < 30 dk hedefi)
 
