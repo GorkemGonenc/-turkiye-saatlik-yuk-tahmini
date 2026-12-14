@@ -1,0 +1,16 @@
+model_a,model_b,subset,n_days,n_tests,mape_diff,dm_stat,p_value_min,p_value_max
+lgbm,official,all,365,1,-0.63,-3.831,0.00015,0.00015
+lgbm,official,normal,338,1,-0.768,-6.368,0.0,0.0
+lgbm,official,special,27,1,1.098,0.97,0.340762,0.340762
+lgbm,gru,all,365,3,-0.73,-4.984,0.0,0.001161
+lgbm,gru,normal,338,3,-0.749,-6.409,0.0,4e-06
+lgbm,gru,special,27,3,-0.487,-0.434,0.371269,0.900837
+lgbm,lstm,all,365,3,-0.682,-5.102,0.0,7e-06
+lgbm,lstm,normal,338,3,-0.714,-6.11,0.0,0.0
+lgbm,lstm,special,27,3,-0.286,-0.312,0.62311,0.952386
+gru,official,all,365,3,0.1,0.473,0.054426,0.500072
+gru,official,normal,338,3,-0.019,-0.161,0.074318,0.991489
+gru,official,special,27,3,1.585,2.09,0.02069,0.076684
+lstm,official,all,365,3,0.052,0.283,0.464559,0.64614
+lstm,official,normal,338,3,-0.054,-0.327,0.279973,0.971531
+lstm,official,special,27,3,1.384,1.75,0.049946,0.171181

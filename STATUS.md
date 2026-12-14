@@ -1,6 +1,55 @@
 # STATUS — kod tarafının tek doğruluk kaynağı
 
-Son güncelleme: 2026-12-14 · Oturum 4/7 tamamlandı
+Son güncelleme: 2026-12-14 · Oturum 5/7 tamamlandı
+
+## Oturum 5 — Değerlendirme ve hata analizi ✅
+
+**Yapılanlar**
+- `src/analysis.py` (`python -m src.analysis`, ~4 sn): girdi yalnızca `results/predictions.csv` (yeniden eğitim yok);
+  gün tipleri takvimden. Maske `metrics.csv` ile aynı; derin modellerde kırılımlar tohum başına → ort. ± std.
+  - Figürler: `08_saat_bazli_hata.png` (saat/ufuk, 6 model) · `09_gun_tipi_hata.png` (6 gün tipi, 4 model,
+    GRU/LSTM tohum std çubukları) · `10_covid_2020.png` (aylık tüketim değişimi + aylık MAPE) ·
+    `11_test_haftalari.png` (a: tipik normal hafta 23–29.12.2019, b: Kurban Bayramı 2019).
+  - Tablolar: `error_by_hour.csv`, `error_by_daytype.csv` (2019 + 2018), `error_2020_monthly.csv`,
+    `worst_days.csv`, `dm_tests.csv`; özet `results/error_analysis.md` (rapor oturumunun ana girdisi).
+- Gün tipleri (gün düzeyinde, öncelik sırasıyla): bayram günü > tatil/arife/köprü > bayram ±3 gün > Cumartesi > Pazar >
+  hafta içi. İlk üç normal tip, `metrics.csv` > `normal` ile birebir (ağırlıklı ortalama kontrol edildi).
+- Diebold–Mariano: günlük ortalama mutlak yüzde hata kaybı (gün içi bağımlılığı giderir), HLN düzeltmesi,
+  Newey–West gecikmesi ⌊T^(1/3)⌋ = 7; GRU/LSTM her tohum çifti için ayrı (`p_value_min`/`p_value_max`; özette en büyük p).
+- **Geliştirme denemesi** `python -m src.models --ablation` (~10 sn, yalnızca 2018 doğrulama; ana model ve test
+  değişmedi): LightGBM'e `last_obs` (D-1 23:00 gözlemi) ve `last_obs_wow` (D-1 23:00 − D-8 23:00).
+  Sızıntı denetimi: her satırdaki değer tam olarak D-1 23:00 gözlemi (assert). → `results/lgbm_ablation.csv`.
+- Notebook Bölüm 5; README sonuç tablosu + bulgular + 4 figür; `requirements.txt` + `scipy`;
+  `results/figure_catalog.md` (11 figür: ne gösteriyor, ana sayılar, rapor bölümü, öncelik).
+- `nbconvert` uçtan uca hatasız (~7,0 dk; bu oturumun CPU'su Oturum 4'tekinden ~1,4× yavaş, derin eğitim süreleri buna göre); `predictions.csv`, `metrics.csv`, `eda_summary.md`
+  önceki commit'le bayt düzeyinde aynı (`deep_histories.json`'da yalnızca saniye alanları değişti → eski hâli korundu).
+
+**Bulgular (rapor için)**
+- **Anlamlılık:** LightGBM − resmî plan 2019'da −0,63 puan, DM p < 0,001 (normal günlerde −0,77 puan, p < 0,001).
+  LightGBM − GRU/LSTM −0,73/−0,68 puan, her tohumda p ≤ 0,001. GRU/LSTM − resmî plan hiçbir tohumda %5 düzeyinde
+  anlamlı değil (p 0,05–0,65). Özel günlerde resmî plan LightGBM'den 1,10 puan önde ama 27 günle anlamlı değil (p = 0,34);
+  GRU'ya karşı 1,59 puan (p 0,02–0,08).
+- **Saat (ufuk):** 00–05 saatlerinde GRU %1,16, LSTM %1,68, LightGBM %1,85, resmî %2,01; 09–15 saatlerinde LightGBM
+  %3,06, resmî %4,27, LSTM %4,52, GRU %5,35. Neden: derin modellerin dizisi D-1 23:00'a kadar uzanıyor (ilk saat fiilen
+  1 saat ileri), LightGBM'in en yeni gecikmesi `lag_24`. Öğle saatlerinde günün şekli (iş/tatil, klima) belirleyici;
+  orada takvim + haftalık gecikmeli ağaç modeli daha iyi. Naive-24 09:00'da %9,9 (hafta içi/sonu geçişleri).
+- **Gün tipi (2019 MAPE, LightGBM / resmî / GRU / LSTM):** hafta içi (242 gün) %1,95 / %2,66 / %2,67 / %2,64 ·
+  Cumartesi (48) %1,95 / %2,96 · Pazar (48) %2,58 / %3,42 · bayram ±3 gün (9) %2,80 / %3,26 ·
+  tatil/arife/köprü (11) %5,40 / %4,57 / %5,88 / %5,37 · **bayram günü (7) %7,42 / %3,88 / %7,40 / %7,52**
+  (naive-168 %42,4). Bayram günlerinde LightGBM sapması −1.225 MWh (eksik tahmin), GRU +865 MWh (fazla).
+- **En kötü 10 gün (LightGBM):** 5'i Kurban Bayramı 2019 çevresinde. 14.08 (4. gün) −%15,6, 13.08 −%12,0, 12.08 −%7,0
+  günlük enerji sapması; 10.08 arife (Cumartesi) +%13,6. Resmî plan aynı günlerde %2,4–3,7. Olası nedenler: (1) eğitimdeki
+  iki Kurban Bayramı (2016, 2017; doğrulamada 2018 de) idari izinle 9–10 güne uzatılmıştı, 2019'da uzatma yoktu ve
+  tüketim aynı hafta gününün ~%75'i oldu (2016–2018 Kurbanlarında ~%70); (2) bayram bayrağı ile düşük `lag_24`/kayan
+  ortalama düşüşü iki kez sayıyor olabilir: hata bayram boyunca gün gün büyüyor (−7 → −12 → −16). Cumartesiye denk gelen
+  arifenin eğitimde tek örneği var (24.06.2017). Diğerleri: tatil sonrası ilk iş günü (02.01 −%8,3, 16.07, 15.08;
+  `lag_24` tatile denk), 01.01, Ramazan 2019 1. günü (04.06; GRU %19), 08.01 (`lag_168` = 01.01).
+- **COVID 2020:** tüketim Nisan −%15,4, Mayıs −%16,7 (2019'a göre, ortalama saatlik yük). Nisan MAPE: LightGBM %7,03,
+  resmî %7,67, LSTM %8,10, GRU %10,12. Haziran'da LightGBM %2,68, resmî %3,60; Eylül–Aralık LightGBM %1,3–1,8.
+  GRU/LSTM yıl sonuna kadar %2,9–4,6 (seviye değişimine geç uyum, fazla tahmin).
+- **Geliştirme denemesi (2018 doğrulama MAPE):** plan %2,08 → +`last_obs` %1,90 → +`last_obs_wow` **%1,86**;
+  00–05 saatleri %1,81 → %1,21; özel gün %4,85 → %4,45. En iyi iterasyon 397 → 1.979 (2.000 sınırına yakın).
+  Raporda "geliştirme önerisi + doğrulama kanıtı" olarak verilir; test yılına bakılmadı.
 
 ## Oturum 4 — GRU ve LSTM ✅
 
@@ -124,6 +173,18 @@ Son güncelleme: 2026-12-14 · Oturum 4/7 tamamlandı
   Raporda ablasyon tablosu "geliştirme denemeleri" olarak verilir.
 - (Oturum 4) Derin modellerde metrikler tohum başına hesaplanıp ort. ± std verilir; Oturum 5 kırılımları da bu şekilde
   (tohum ortalaması topluluk tahmini yalnızca not).
+- (Oturum 5) Gün tipleri 6 sınıf, öncelik: bayram günü > tatil/arife/köprü > bayram ±3 gün > Cumartesi > Pazar > hafta içi.
+- (Oturum 5) Bayram haftası figürü Ramazan 2019 yerine **Kurban Bayramı 2019**: LightGBM'in en kötü günleri orada.
+  Ramazan 2019 tablolarda (en kötü günler, gün tipi). Tipik hafta veriye dayalı: tam normal haftalar içinde LightGBM
+  MAPE'si medyana en yakın hafta (23–29.12.2019).
+- (Oturum 5) DM testi günlük kayıpla (HLN + Newey–West); çok tohumlu modellerde tohum çiftleri ayrı test edilir.
+- (Oturum 5) LightGBM + en yeni gözlem yalnızca doğrulama denemesi; ana model değişmedi (test analizine bakarak modeli
+  değiştirmek test sızıntısı olurdu). Raporda geliştirme önerisi + doğrulama kanıtı.
+- (Oturum 5) Hava ablasyonu yapılmadı: literatürdeki katkı 0,1–0,2 puan; doğrulamada 0,22 puan kazandıran en yeni
+  gözlem denemesi daha bilgilendirici ve veri indirmesi gerektirmiyor.
+- (Oturum 5) 2020 aylık tüketim kıyası ortalama saatlik yükle (29 Şubat 2020 toplam kıyasını bozar).
+- (Oturum 5) PNG'ler proje bilgi tabanına araçla yüklenemiyor (yalnızca metin); bilgi tabanına metin çıktılar +
+  figür kataloğu konur, PNG'ler GitHub'dan alınır.
 
 ## Metrikler
 
@@ -138,11 +199,11 @@ Kaynak: `results/metrics.csv` (`python -m src.models`, `python -m src.deep`). 20
 | GRU (3 tohum) | %2,64 | 992 | 1.389 | %2,99 ± 0,28 | %2,79 | %5,54 | %4,39 |
 | LSTM (3 tohum) | %2,72 | 973 | 1.287 | %2,94 ± 0,12 | %2,75 | %5,34 | %4,26 |
 
-## Sonraki adım — Oturum 5: Değerlendirme ve hata analizi
+## Sonraki adım — Oturum 6: 3–5 sayfalık rapor (Claude Projects, Docs)
 
-- `src/analysis.py` (`python -m src.analysis`), girdi yalnızca `results/predictions.csv` (yeniden eğitim yok):
-  saat/ufuk MAPE eğrisi (6 model), gün tipi (hafta içi / Cumartesi / Pazar / tatil-köprü-arife / bayram ±3),
-  2020 aylık MAPE, 2019 test haftası gerçek–tahmin (normal hafta + Ramazan Bayramı 2019 haftası) figürleri;
-  en kötü 10 gün tablosu; isteğe bağlı LightGBM–resmî plan ve LightGBM–GRU Diebold–Mariano testi.
-- README sonuç tablosu; `metrics.csv`, `eda_summary.md` ve rapor figürleri proje bilgi tabanına yüklenir.
-- İsteğe bağlı (zaman kalırsa): hava ablasyonu (Open-Meteo, t−24).
+- Girdiler proje bilgi tabanında (`claude/sonuclar/`): `metrics.csv`, `eda_summary.md`, `error_analysis.md`,
+  `Figür kataloğu.md` (11 figürün ne gösterdiği, ana sayıları, GitHub raw linkleri). PNG'ler repodan alınır
+  (`results/figures/`); proje bilgi tabanı araç üzerinden yalnızca metin kabul ediyor.
+- Yönergedeki şablon: problem, veri, veri analizi ve ön işleme, model/yöntem, eğitim, değerlendirme, hata analizi,
+  sonuç ve geliştirme önerileri; GitHub + Colab linki; 3–5 sayfa. Figür önerisi katalogda.
+- Raporda doğrulanması gereken tek açık nokta: gün öncesi piyasası kapanış saati (~36 sa gerçek ufuk notu).

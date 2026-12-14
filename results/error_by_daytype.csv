@@ -1,0 +1,73 @@
+split,day_type,model,n_hours,n_seeds,mape,mape_std,mae,bias,n_days
+val,Hafta içi,naive24,5832,1,4.222,,1483.6,-1084.3,243
+val,Hafta içi,naive168,5832,1,3.449,,1215.9,-303.2,243
+val,Hafta içi,official,5832,1,2.098,,735.6,-32.0,243
+val,Hafta içi,lgbm,5832,1,1.709,,594.2,-72.1,243
+val,Hafta içi,gru,5832,3,2.299,0.176,810.3,92.5,243
+val,Hafta içi,lstm,5832,3,2.407,0.074,843.6,-161.4,243
+val,Cumartesi,naive24,1152,1,4.858,,1649.5,1601.1,48
+val,Cumartesi,naive168,1152,1,3.546,,1193.3,-398.3,48
+val,Cumartesi,official,1152,1,2.339,,785.2,-58.6,48
+val,Cumartesi,lgbm,1152,1,1.96,,655.0,27.7,48
+val,Cumartesi,gru,1152,3,2.305,0.281,777.5,297.3,48
+val,Cumartesi,lstm,1152,3,2.345,0.099,786.9,61.6,48
+val,Pazar,naive24,1128,1,12.452,,3572.5,3572.1,47
+val,Pazar,naive168,1128,1,3.64,,1075.1,-230.3,47
+val,Pazar,official,1128,1,2.872,,846.0,43.6,47
+val,Pazar,lgbm,1128,1,2.492,,728.7,43.3,47
+val,Pazar,gru,1128,3,3.26,0.449,944.0,570.0,47
+val,Pazar,lstm,1128,3,3.166,0.098,918.5,309.9,47
+val,Bayram ±3 gün,naive24,240,1,7.848,,2642.8,-1192.4,10
+val,Bayram ±3 gün,naive168,240,1,7.165,,2344.9,409.0,10
+val,Bayram ±3 gün,official,240,1,5.772,,1897.1,-955.8,10
+val,Bayram ±3 gün,lgbm,240,1,3.224,,1054.8,-27.1,10
+val,Bayram ±3 gün,gru,240,3,3.087,0.462,1051.8,162.0,10
+val,Bayram ±3 gün,lstm,240,3,3.692,0.544,1250.6,-281.8,10
+val,"Tatil, arife, köprü",naive24,240,1,10.566,,3051.9,2366.8,10
+val,"Tatil, arife, köprü",naive168,240,1,14.58,,4292.7,2496.3,10
+val,"Tatil, arife, köprü",official,240,1,5.975,,1702.6,99.7,10
+val,"Tatil, arife, köprü",lgbm,240,1,5.588,,1589.8,968.0,10
+val,"Tatil, arife, köprü",gru,240,3,5.913,0.399,1704.8,1016.3,10
+val,"Tatil, arife, köprü",lstm,240,3,6.13,0.317,1768.9,740.4,10
+val,Bayram günü,naive24,168,1,9.05,,2191.6,718.8,7
+val,Bayram günü,naive168,168,1,44.695,,11070.6,11070.6,7
+val,Bayram günü,official,168,1,9.948,,2529.6,-739.1,7
+val,Bayram günü,lgbm,168,1,6.108,,1622.8,-959.6,7
+val,Bayram günü,gru,168,3,7.562,1.461,1859.8,485.7,7
+val,Bayram günü,lstm,168,3,6.808,0.165,1692.3,131.3,7
+test,Hafta içi,naive24,5808,1,4.329,,1518.2,-1113.0,242
+test,Hafta içi,naive168,5808,1,4.43,,1564.6,-506.7,242
+test,Hafta içi,official,5808,1,2.656,,944.7,-89.1,242
+test,Hafta içi,lgbm,5808,1,1.949,,681.4,-151.2,242
+test,Hafta içi,gru,5808,3,2.668,0.211,942.1,147.1,242
+test,Hafta içi,lstm,5808,3,2.641,0.12,924.9,-104.3,242
+test,Cumartesi,naive24,1152,1,4.974,,1666.8,1626.4,48
+test,Cumartesi,naive168,1152,1,3.755,,1258.7,-193.3,48
+test,Cumartesi,official,1152,1,2.957,,1004.4,-178.9,48
+test,Cumartesi,lgbm,1152,1,1.953,,651.5,10.7,48
+test,Cumartesi,gru,1152,3,2.705,0.286,900.8,374.1,48
+test,Cumartesi,lstm,1152,3,2.692,0.112,894.0,160.8,48
+test,Pazar,naive24,1152,1,11.981,,3438.0,3435.6,48
+test,Pazar,naive168,1152,1,4.004,,1194.2,-209.6,48
+test,Pazar,official,1152,1,3.419,,1024.3,-93.1,48
+test,Pazar,lgbm,1152,1,2.581,,766.8,25.7,48
+test,Pazar,gru,1152,3,3.481,0.451,1008.8,538.7,48
+test,Pazar,lstm,1152,3,3.381,0.059,979.6,261.7,48
+test,Bayram ±3 gün,naive24,216,1,5.799,,1883.0,266.1,9
+test,Bayram ±3 gün,naive168,216,1,6.415,,2105.7,1348.4,9
+test,Bayram ±3 gün,official,216,1,3.265,,1069.0,584.1,9
+test,Bayram ±3 gün,lgbm,216,1,2.795,,921.6,91.1,9
+test,Bayram ±3 gün,gru,216,3,3.685,0.532,1231.5,315.9,9
+test,Bayram ±3 gün,lstm,216,3,3.605,0.343,1215.5,-100.5,9
+test,"Tatil, arife, köprü",naive24,264,1,11.301,,3320.9,1651.9,11
+test,"Tatil, arife, köprü",naive168,264,1,16.341,,4698.8,4536.6,11
+test,"Tatil, arife, köprü",official,264,1,4.571,,1352.2,567.7,11
+test,"Tatil, arife, köprü",lgbm,264,1,5.397,,1570.4,825.8,11
+test,"Tatil, arife, köprü",gru,264,3,5.88,0.303,1704.6,681.2,11
+test,"Tatil, arife, köprü",lstm,264,3,5.37,0.238,1544.7,440.2,11
+test,Bayram günü,naive24,168,1,9.441,,2320.3,535.7,7
+test,Bayram günü,naive168,168,1,42.441,,10473.0,10473.0,7
+test,Bayram günü,official,168,1,3.879,,959.5,-93.8,7
+test,Bayram günü,lgbm,168,1,7.42,,2048.3,-1225.4,7
+test,Bayram günü,gru,168,3,7.396,1.264,1798.7,865.4,7
+test,Bayram günü,lstm,168,3,7.524,0.199,1900.2,185.5,7

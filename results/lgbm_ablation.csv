@@ -1,0 +1,4 @@
+config,n_features,best_iteration,val_mape,val_mape_normal,val_mape_special,val_mape_h00_05,val_mape_h09_15
+plan,30,397,2.075,1.853,4.847,1.814,2.598
++last_obs,31,1298,1.904,1.691,4.571,1.464,2.544
++last_obs+wow,32,1979,1.859,1.652,4.447,1.209,2.613

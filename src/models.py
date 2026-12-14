@@ -8,10 +8,16 @@
 
 Kullanım (repo kökünden):  python -m src.models
 Çıktı: results/predictions.csv, results/metrics.csv, results/figures/06_ozellik_onemi.png
+
+Geliştirme denemesi (Oturum 5, `python -m src.models --ablation`, birkaç saniye): Oturum 5 hata analizinde
+derin modellerin ilk saatlerde LightGBM'den belirgin iyi olduğu görüldü (D-1 23:00'ı görüyorlar; LightGBM'in en
+yeni gecikmesi `lag_24`). Hipotez, en yeni gözlemi (`LAST_OBS_COLS`) ekleyerek YALNIZCA 2018 doğrulama yılında
+sınanır; ana model değişmez, test yılı bu karşılaştırmada kullanılmaz. Çıktı: results/lgbm_ablation.csv
 """
 from __future__ import annotations
 
 import inspect
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
@@ -19,6 +25,9 @@ import pandas as pd
 
 from src import features as F
 
+ROOT = Path(__file__).resolve().parents[1]
+ABLATION_FILE = ROOT / "results/lgbm_ablation.csv"
+LAST_OBS_COLS = ["last_obs", "last_obs_wow"]
 SEED = 42
 LGBM_PARAMS = dict(
     objective="l1",            # MAE; bayram diplerine karşı L2'den dayanıklı
@@ -38,9 +47,9 @@ def naive_predictions(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"naive24": df["lag_24"], "naive168": df["lag_168"]}, index=df.index)
 
 
-def fit_lgbm(df: pd.DataFrame, params: dict | None = None) -> lgb.LGBMRegressor:
-    X_tr, y_tr = F.xy(df, "train")
-    X_va, y_va = F.xy(df, "val")
+def fit_lgbm(df: pd.DataFrame, params: dict | None = None, cols: list[str] = F.FEATURE_COLS) -> lgb.LGBMRegressor:
+    X_tr, y_tr = F.xy(df, "train", cols)
+    X_va, y_va = F.xy(df, "val", cols)
     model = lgb.LGBMRegressor(**(params or LGBM_PARAMS))
     # LightGBM ≥4.7 `eval_X/eval_y` ister, eski sürümler (ör. Colab) `eval_set`; ikisi de aynı işi yapar
     ev = ({"eval_X": (X_va,), "eval_y": (y_va,)} if "eval_X" in inspect.signature(model.fit).parameters
@@ -91,9 +100,55 @@ def run(df: pd.DataFrame | None = None) -> dict:
     }
 
 
-def main() -> None:
+# ---------------------------------------------------------------- geliştirme denemesi (yalnızca doğrulama)
+def last_obs_features(df: pd.DataFrame) -> pd.DataFrame:
+    """D gününün tüm saatleri için tahmin anında bilinen en yeni gözlem: `last_obs` = D-1 23:00
+    (saat h için ufuk h+1 sa) ve `last_obs_wow` = D-1 23:00 − D-8 23:00 (haftalık seviye değişimi).
+    İkisi de ≤ D-1 23:00 veriye dayanır → gün öncesi kurguda sızıntı değildir."""
+    y = df["load"]
+    last = y[y.index.hour == 23]
+    last.index = last.index.normalize() + pd.Timedelta(days=1)
+    assert (last.index.to_series().diff().dropna() == pd.Timedelta(days=1)).all()
+    day = df.index.normalize()
+    out = pd.DataFrame({"last_obs": last.reindex(day).to_numpy(),
+                        "last_obs_wow": (last - last.shift(7)).reindex(day).to_numpy()}, index=df.index)
+    ok = out["last_obs"].notna()  # denetim: her satırdaki değer tam olarak D-1 23:00 gözlemi
+    assert np.allclose(out.loc[ok, "last_obs"], y.reindex(day[ok] - pd.Timedelta(hours=1)).to_numpy())
+    assert out.loc[df["warmup"] == 0].notna().all().all()  # 14 günlük ısınma yeterli
+    return out
+
+
+def ablation(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Plan özellikleri vs. + en yeni gözlem; aynı parametreler, erken durdurma ve skor yalnızca 2018."""
     from src import evaluate
 
+    df = F.build_feature_table() if df is None else df
+    d = pd.concat([df, last_obs_features(df)], axis=1)
+    normal = evaluate.normal_day(df).loc[d["split"] == "val"]
+    configs = {"plan": F.FEATURE_COLS, "+last_obs": F.FEATURE_COLS + LAST_OBS_COLS[:1],
+               "+last_obs+wow": F.FEATURE_COLS + LAST_OBS_COLS}
+    rows = []
+    for name, cols in configs.items():
+        m = fit_lgbm(d, cols=cols)
+        X, y = F.xy(d, "val", cols)
+        ape = (pd.Series(m.predict(X, num_iteration=m.best_iteration_), index=y.index) - y).abs() / y * 100
+        h = ape.groupby(ape.index.hour).mean()
+        rows.append({"config": name, "n_features": len(cols), "best_iteration": int(m.best_iteration_),
+                     "val_mape": ape.mean(), "val_mape_normal": ape[normal.reindex(ape.index) == 1].mean(),
+                     "val_mape_special": ape[normal.reindex(ape.index) == 0].mean(),
+                     "val_mape_h00_05": h.loc[0:5].mean(), "val_mape_h09_15": h.loc[9:15].mean()})
+    out = pd.DataFrame(rows)
+    out.round(3).to_csv(ABLATION_FILE, index=False)
+    return out
+
+
+def main() -> None:
+    import sys
+    from src import evaluate
+
+    if "--ablation" in sys.argv:
+        print(ablation().round(3).to_string(index=False))
+        return
     out = run()
     print(f"LightGBM en iyi iterasyon: {out['best_iteration']} · deterministik: {out['deterministic']}")
     print(evaluate.markdown_table(out["metrics"]))

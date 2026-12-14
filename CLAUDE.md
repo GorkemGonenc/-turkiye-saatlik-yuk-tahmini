@@ -17,8 +17,11 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 - Naive + LightGBM: `python -m src.models` (→ `results/predictions.csv`, `results/metrics.csv`, figür 06)
 - GRU/LSTM: `python -m src.deep` (→ aynı iki dosyaya kendi sütunları, figür 07; ~4 dk);
   yapılandırma ablasyonu `python -m src.deep --ablation` (~20 dk, yalnızca 2018 doğrulama)
+- Hata analizi: `python -m src.analysis` (yalnızca `predictions.csv`'den → figür 08–11, `results/error_*.csv`,
+  `worst_days.csv`, `dm_tests.csv`, `error_analysis.md`; ~4 sn); LightGBM en yeni gözlem denemesi
+  `python -m src.models --ablation` (yalnızca 2018 doğrulama → `results/lgbm_ablation.csv`)
 - Uçtan uca: `jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb`
-  (Colab CPU'da < 30 dk hedefi)
+  (Colab CPU'da < 30 dk hedefi; 2 çekirdek bulut CPU'da 5–7 dk)
 
 ## Kesin kurallar
 - **Sızıntı:** tahmin D günü 00:00'da, D-1 23:00'a kadarki veriyle. Tüm gecikmeler ≥ 24 sa
@@ -36,6 +39,6 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 `src/data.py` (yükleme/doğrulama) · `src/features.py` (özellikler, `SPLITS`, `xy`) · `src/eda.py` ·
 `src/viz.py` (stil + sabit `MODEL_COLORS`; yeni figürler bunu kullanır) · `src/models.py` (naive, LightGBM) ·
 `src/deep.py` (GRU/LSTM, TensorFlow) · `src/evaluate.py` (`predictions.csv` birleştirme, `metrics.csv`) ·
-`src/figures.py` (model figürleri)
+`src/figures.py` (model figürleri) · `src/analysis.py` (hata analizi; yeniden eğitim yok)
 Köprü günleri `data/bridge_days.csv` (kaynaklı; yalnızca ilan edilmiş idari izinler).
 `notebooks/01_forecasting.ipynb` mantığı `src/`'den çağırır. Sonuçlar `results/`.

@@ -3,6 +3,7 @@ pandas>=2.2
 numpy>=1.26
 matplotlib>=3.8
 scikit-learn>=1.4
+scipy>=1.11
 holidays>=0.110
 lightgbm>=4.3
 keras>=3.0

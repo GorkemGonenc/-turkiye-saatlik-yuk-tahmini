@@ -1,0 +1,11 @@
+date,dow,day_type,reason,actual_gwh,lgbm_energy_error_pct,naive24_mape,naive168_mape,official_mape,lgbm_mape,gru_mape,lstm_mape
+2019-08-14,Çar,Bayram günü,4. bayram günü,722.8,-15.6,5.23,27.47,3.65,15.14,4.21,8.23
+2019-08-10,Cmt,"Tatil, arife, köprü",Arife (yarım gün),746.9,13.6,20.86,23.03,3.29,13.85,8.59,7.78
+2019-08-13,Sal,Bayram günü,3. bayram günü,684.7,-12.0,4.19,35.26,2.6,11.5,6.53,7.58
+2019-01-02,Çar,Hafta içi,Tatil sonrası ilk iş günü,828.4,-8.3,16.82,4.89,2.98,8.3,7.72,6.29
+2019-06-04,Sal,Bayram günü,1. bayram günü,529.7,4.9,19.63,56.73,5.72,8.11,19.03,12.59
+2019-01-01,Sal,"Tatil, arife, köprü",Resmî tatil / köprü,678.4,4.3,12.09,25.86,2.19,7.92,6.76,6.76
+2019-08-15,Per,Bayram ±3 gün,Tatil sonrası ilk iş günü,842.4,-2.0,13.72,9.61,2.1,7.58,4.74,5.44
+2019-07-16,Sal,Hafta içi,Tatil sonrası ilk iş günü,899.3,-2.6,10.98,6.34,2.87,7.05,7.18,5.99
+2019-08-12,Pzt,Bayram günü,2. bayram günü,656.0,-7.0,5.18,39.85,2.41,6.81,6.97,7.14
+2019-01-08,Sal,Hafta içi,Geçen hafta aynı gün tatil (lag_168),892.3,-6.5,4.16,23.48,3.82,6.51,2.15,2.29

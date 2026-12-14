@@ -18,12 +18,44 @@ GRU (ana derin model) ve LSTM. Sonuçlar EPİAŞ'ın **resmî Yük Tahmin Planı
 ```bash
 pip install -r requirements.txt
 python -m src.data                      # veri doğrulama raporu
+python -m src.analysis                  # hata analizi (mevcut predictions.csv'den, saniyeler)
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb
 ```
 
 ## Sonuçlar
 
-_Oturum 5'te doldurulacak._ Kıyas çıtası: resmî Yük Tahmin Planı'nın 2019 MAPE'si **%2,89**.
+2019 test yılı, 8.760 saat. Derin modeller 3 tohumun ortalaması (± std). Kaynak: [`results/metrics.csv`](results/metrics.csv).
+
+| Model | 2018 doğr. MAPE | 2019 MAE (MWh) | 2019 RMSE | 2019 MAPE | 2019 normal gün | 2019 özel gün | 2020 stres MAPE |
+|---|---|---|---|---|---|---|---|
+| Naive-24 (dün) | %5,73 | 1.869 | 2.878 | %5,76 | %5,51 | %8,99 | %5,92 |
+| Naive-168 (geçen hafta) | %4,68 | 1.754 | 2.883 | %5,42 | %4,27 | %19,80 | %5,18 |
+| Resmî plan (EPİAŞ) | %2,59 | 979 | 1.392 | %2,89 | %2,81 | %3,96 | %3,56 |
+| **LightGBM** | %2,07 | **748** | **1.088** | **%2,26** | **%2,04** | %5,05 | **%2,94** |
+| GRU (3 tohum) | %2,64 | 992 | 1.389 | %2,99 ± 0,28 | %2,79 | %5,54 | %4,39 |
+| LSTM (3 tohum) | %2,72 | 973 | 1.287 | %2,94 ± 0,12 | %2,75 | %5,34 | %4,26 |
+
+Özel gün = tatil, arife, köprü ve bayram ±3 gün (2019'da 27 gün).
+
+**Bulgular** (ayrıntı: [`results/error_analysis.md`](results/error_analysis.md))
+
+- **LightGBM resmî planı geçiyor:** 2019 MAPE %2,26'ya karşı %2,89. Fark Diebold–Mariano testinde anlamlı
+  (p < 0,001). GRU ve LSTM resmî planla başa baş (p ≥ 0,5).
+- **Saat (ufuk):** 00–05 saatlerinde GRU %1,16, LightGBM %1,85. Derin modeller D-1 23:00'ı görüyor; LightGBM'in en
+  yeni gecikmesi `lag_24`. 09–15 saatlerinde sıralama tersine dönüyor: LightGBM %3,06, GRU %5,35.
+- **Özel günler zayıf nokta:** bayram günlerinde LightGBM %7,42, resmî plan %3,88. Özel günlerdeki fark yalnızca
+  27 günle istatistiksel olarak anlamlı değil (p = 0,34).
+- **En kötü günler Kurban Bayramı 2019'da:** arifede (Cumartesi) +%13,6 fazla, bayramın 2–4. günlerinde %7–16 eksik
+  tahmin. Eğitimdeki Kurban bayramları (2016, 2017) idari izinle 9–10 güne uzatılmıştı; 2019'da uzatma yoktu.
+- **COVID (2020):** Nisan–Mayıs'ta tüketim 2019'a göre %15–17 düştü ve tüm modellerin MAPE'si %6–10'a çıktı.
+  LightGBM Haziran'da %2,68'e dönüyor; GRU/LSTM yıl boyunca %3'ün üstünde ve fazla tahmin ediyor.
+- **Geliştirme denemesi:** LightGBM'e en yeni gözlem (D-1 23:00) ve haftalık seviye farkı eklenince 2018
+  doğrulama MAPE'si %2,08'den %1,86'ya iniyor (test yılına bakılmadı; `python -m src.models --ablation`).
+
+| | |
+|---|---|
+| ![Saat bazında hata](results/figures/08_saat_bazli_hata.png) | ![Gün tipine göre hata](results/figures/09_gun_tipi_hata.png) |
+| ![2020 COVID](results/figures/10_covid_2020.png) | ![Test haftaları](results/figures/11_test_haftalari.png) |
 
 ## Veri ve atıf
 
