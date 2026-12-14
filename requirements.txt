@@ -1,0 +1,9 @@
+# Geçici liste; 7. oturumda final Colab ortamının `pip freeze` çıktısından sabitlenecek.
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+scikit-learn>=1.4
+holidays>=0.110
+lightgbm>=4.3
+keras>=3.0
+tensorflow>=2.16

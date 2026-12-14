@@ -1,0 +1,11 @@
+.env
+.env.*
+CLAUDE.local.md
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.keras
+*.h5
+.venv/
+venv/
+.DS_Store
