@@ -14,6 +14,8 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 - Veri: `python -m src.data` (→ `results/data_validation.md`)
 - Özellikler/EDA: `python -m src.eda` (→ `results/figures/01–05`, `results/eda_summary.md`);
   sızıntı: `python -c "from src import features; assert features.leakage_test()"`
+- Naive + LightGBM: `python -m src.models` (→ `results/predictions.csv`, `results/metrics.csv`, figür 06)
+- GRU/LSTM: `python -m src.deep` (→ aynı iki dosyaya kendi sütunları, figür 07)
 - Uçtan uca: `jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb`
   (Colab CPU'da < 30 dk hedefi)
 
@@ -31,6 +33,8 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
 
 ## Düzen
 `src/data.py` (yükleme/doğrulama) · `src/features.py` (özellikler, `SPLITS`, `xy`) · `src/eda.py` ·
-`src/viz.py` (stil + sabit `MODEL_COLORS`; yeni figürler bunu kullanır) · `src/models.py` · `src/evaluate.py`
+`src/viz.py` (stil + sabit `MODEL_COLORS`; yeni figürler bunu kullanır) · `src/models.py` (naive, LightGBM) ·
+`src/deep.py` (GRU/LSTM, TensorFlow) · `src/evaluate.py` (`predictions.csv` birleştirme, `metrics.csv`) ·
+`src/figures.py` (model figürleri)
 Köprü günleri `data/bridge_days.csv` (kaynaklı; yalnızca ilan edilmiş idari izinler).
 `notebooks/01_forecasting.ipynb` mantığı `src/`'den çağırır. Sonuçlar `results/`.

@@ -1,6 +1,31 @@
 # STATUS — kod tarafının tek doğruluk kaynağı
 
-Son güncelleme: 2026-12-14 · Oturum 2/7 tamamlandı
+Son güncelleme: 2026-12-14 · Oturum 3/7 tamamlandı
+
+## Oturum 3 — Naive taban çizgileri + LightGBM ✅
+
+**Yapılanlar**
+- `src/models.py` (`python -m src.models`): naive-24 (= `lag_24`), naive-168 (= `lag_168`), tek global LightGBM
+  (30 özellik, `objective="l1"`, lr 0.05, 31 yaprak, ≤2000 ağaç, 2018'de 100 turluk erken durdurma,
+  `random_state=42`, `deterministic=True` + `force_row_wise=True`). En iyi iterasyon **397**.
+  İkinci eğitim birebir aynı tahmini veriyor (`check_determinism`) ✅. LightGBM 4.7'nin `eval_X/eval_y`
+  değişikliği sürüm kontrolüyle karşılandı (Colab'daki eski sürümde `eval_set`).
+- `src/evaluate.py`: `results/predictions.csv` (2018/2019/2020 saatleri; gerçekleşen, resmî plan, `normal_day`,
+  model sütunları; her oturum kendi sütunlarını ekler) → `results/metrics.csv`
+  (bölme × alt küme [`all`/`normal`/`special`] × model; MAE, RMSE, MAPE, sapma; çok tohumlu modellerde ort. ± std).
+  Resmî planın eksik saatleri tüm modellerde aynı maskeyle dışarıda (2018–2020'de eksik yok).
+- `src/figures.py`: model figürleri; `06_ozellik_onemi.png` (kazanç, ilk 15 + diğerleri).
+- Notebook Bölüm 3; `nbconvert` uçtan uca hatasız (~8,5 sn, CPU). Sızıntı alarmı yok.
+
+**Bulgular**
+- 2019 testinde LightGBM MAPE **%2,26**: resmî planı (%2,89) %22, naive-168'i (%5,42) %58 geride bırakıyor.
+- Normal günlerde LightGBM %2,04 (resmî %2,81) → sağduyu aralığında (%1,5–3,5), sızıntı alarmı yok.
+- **Özel günlerde resmî plan daha iyi:** LightGBM %5,05, resmî %3,96, naive-168 %19,8. Tatil bayrakları
+  naive-168'in bayram çöküşünü büyük ölçüde kapatıyor ama operatörün tatil bilgisini yenemiyor → hata analizinin ana konusu.
+- 2020 stres: LightGBM %2,94, resmî %3,56. Nisan–Mayıs 2020 tüm modellerde %6–8 (COVID); LightGBM Haziran'dan sonra toparlanıyor.
+- Önem (kazanç): `lag_168` %41,5, `lag_24` %14,4, `lag_336` %5,9, haftanın günü %5,8. Tatil bayrakları seyrek
+  olduğu için kazançta küçük görünüyor; etkileri özel gün hatasında ölçülür.
+- Aylık MAPE en düşük Ekim'de (2019 %1,28, 2018 %1,65): mevsim geçişi kararlı.
 
 ## Oturum 2 — EDA ve ön işleme ✅
 
@@ -54,19 +79,27 @@ Son güncelleme: 2026-12-14 · Oturum 2/7 tamamlandı
 - (Oturum 2) Aylık kutu grafiği yerine saat × ay ısı haritası + otokorelasyon figürü (daha bilgilendirici).
 - (Oturum 2) Model renkleri `src/viz.py`'de sabit: LightGBM mavi, resmî plan turuncu, GRU turkuaz, LSTM sarı,
   naive-168 pembe, naive-24 yeşil, gerçekleşen siyah.
+- (Oturum 3) Tahminler tek dosyada: `results/predictions.csv` (2018–2020, tüm modeller). Plandaki
+  `predictions_test.csv` yerine bu dosya kullanılır; Oturum 5 kırılımları buradan üretir.
+- (Oturum 3) `metrics.csv` alt kümeleri: `all`, `normal`, `special` (= tatil, arife, köprü, bayram ±3 gün; gün düzeyinde).
+- (Oturum 3) GRU/LSTM ayrı modülde (`src/deep.py`): TensorFlow içe aktarımı LightGBM akışını yavaşlatmasın.
 
 ## Metrikler
 
-| Model | 2019 MAE (MWh) | 2019 MAPE |
-|---|---|---|
-| Resmî Yük Tahmin Planı (EPİAŞ) | — | %2,89 |
+Kaynak: `results/metrics.csv` (`python -m src.models`). 2019'da 8.760 kıyas saati.
 
-## Sonraki adım — Oturum 3: Naive taban çizgileri + LightGBM
+| Model | 2018 doğr. MAPE | 2019 MAE (MWh) | 2019 RMSE | 2019 MAPE | 2019 normal gün | 2019 özel gün | 2020 stres MAPE |
+|---|---|---|---|---|---|---|---|
+| Naive-24 (dün) | %5,73 | 1.869 | 2.878 | %5,76 | %5,51 | %8,99 | %5,92 |
+| Naive-168 (geçen hafta) | %4,68 | 1.754 | 2.883 | %5,42 | %4,27 | %19,80 | %5,18 |
+| Resmî plan (EPİAŞ) | %2,59 | 979 | 1.392 | %2,89 | %2,81 | %3,96 | %3,56 |
+| LightGBM | %2,07 | 748 | 1.088 | %2,26 | %2,04 | %5,05 | %2,94 |
 
-- `pip install lightgbm`; `src/models.py`: naive-24 (= `lag_24`), naive-168 (= `lag_168`), tek global LightGBM
-  (`FEATURE_COLS`, `objective="l1"`, lr 0.05, 31 yaprak, ≤2000 ağaç, 2018'de 100 turluk erken durdurma,
-  `random_state=42`, `deterministic=True` doğrula).
-- `src/evaluate.py`: MAE/RMSE/MAPE; `results/metrics.csv` (val 2018, test 2019, stres 2020; resmî plan dahil,
-  resmî planın NaN saatleri tüm modellerde aynı maskeyle dışarıda).
-- Özellik önem figürü (`06_*.png`), notebook Bölüm 3, nbconvert hatasız. Hedef: LightGBM 2019'da naive-168'i
-  belirgin geçsin; %1 altı MAPE sızıntı alarmı.
+## Sonraki adım — Oturum 4: GRU ve LSTM
+
+- `src/deep.py` (`python -m src.deep`): günlük örnekler (D günü 00:00 orijini), girdi D-7 00:00 … D-1 23:00
+  (168 sa × yük + saat/gün/tatil kanalları), hedef günün 24 saatlik takvim/tatil vektörü concat → Dense(24).
+  GRU(64) ana model + LSTM(64); Dropout 0,2; Huber; Adam 1e-3; batch 64; ≤100 epoch; `EarlyStopping(patience=8,
+  restore_best_weights=True)` 2018'de; ölçekleyici yalnızca eğitimde; tohumlar 42/43/44; `recurrent_dropout` yok.
+- Tahminler `gru_s42…`, `lstm_s42…` sütunlarıyla `predictions.csv`'ye; `metrics.csv` ort. ± std;
+  `07_egitim_egrileri.png`; notebook Bölüm 4; nbconvert hatasız.
