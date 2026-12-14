@@ -206,4 +206,7 @@ Kaynak: `results/metrics.csv` (`python -m src.models`, `python -m src.deep`). 20
   (`results/figures/`); proje bilgi tabanı araç üzerinden yalnızca metin kabul ediyor.
 - Yönergedeki şablon: problem, veri, veri analizi ve ön işleme, model/yöntem, eğitim, değerlendirme, hata analizi,
   sonuç ve geliştirme önerileri; GitHub + Colab linki; 3–5 sayfa. Figür önerisi katalogda.
+- Önerilen figürler: 01, 04, 08, 09, 11 (yer kalırsa 10) + metrik tablosu. Geliştirme önerileri: en yeni gözlem
+  özelliği (doğrulama kanıtıyla), tatil süresi/uzatma bilgisi (bayramın kaçıncı günü, uzatma var/yok), tahmin edilmiş
+  hava verisi, saat bazlı birleşim (ilk saatler GRU, gün içi LightGBM).
 - Raporda doğrulanması gereken tek açık nokta: gün öncesi piyasası kapanış saati (~36 sa gerçek ufuk notu).
