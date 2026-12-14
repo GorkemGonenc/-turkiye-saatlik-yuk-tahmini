@@ -142,12 +142,73 @@ def ablation(df: pd.DataFrame | None = None) -> pd.DataFrame:
     return out
 
 
+# ---------------------------------------------------------------- gerçekçi bilgi anı (Oturum 6, sağlamlık)
+GATE_FILE = ROOT / "results/lgbm_gate.csv"
+GATE_HOUR = 12  # GÖP teklifleri D-1 12:30'da kapanır; D-1 11:00'a kadarki gözlemin bilindiği varsayılır
+
+
+def gate_features(df: pd.DataFrame, mode: str) -> tuple[pd.DataFrame, list[str]]:
+    """Tahminin D günü 00:00 yerine daha erken yapıldığı kurgular; aynı tarif, daha az bilgi.
+    - `d2`  : yalnızca D-2 23:00'a kadarki veri → `lag_24` yok, kayan istatistikler `shift(48)` üzerinden.
+    - `gop` : D-1 11:00'a kadarki veri (GÖP kapanışı 12:30) → `lag_24` yalnızca hedef saat < 12 için bilinir,
+              kayan istatistikler `shift(48)` üzerinden (tutucu)."""
+    y = df["load"]
+    g = pd.DataFrame(index=df.index)
+    base = y.shift(48)
+    for w in F.ROLLS:
+        g[f"g_roll_mean_{w}"] = base.rolling(w).mean()
+        g[f"g_roll_std_{w}"] = base.rolling(w).std()
+    lags = [c for c in F.LAG_COLS if c.startswith("lag_") and c != "lag_24"]
+    cols = F.CALENDAR_COLS + lags + list(g.columns)
+    if mode == "gop":
+        g["g_lag_24"] = df["lag_24"].where(df.index.hour < GATE_HOUR)
+        cols.append("g_lag_24")
+        # denetim: hedef saat h ≥ 12 için kullanılan en yeni gözlem ≤ D-1 11:00
+        assert g.loc[df.index.hour >= GATE_HOUR, "g_lag_24"].isna().all()
+    return pd.concat([df, g], axis=1), cols
+
+
+def gate_check(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Sağlamlık: LightGBM'in resmî plana üstünlüğü bilgi avantajından mı geliyor? Aynı parametreler, erken
+    durdurma yalnızca 2018'de; model seçimi yapılmaz, ana model ve metrics.csv değişmez."""
+    from src import analysis, evaluate
+
+    df = F.build_feature_table() if df is None else df
+    pred = evaluate.load_predictions()
+    normal = evaluate.normal_day(df)
+    rows = []
+    for mode in ("d24", "gop", "d2"):
+        if mode == "d24":
+            d, cols = df, F.FEATURE_COLS
+        else:
+            d, cols = gate_features(df, mode)
+        m = fit_lgbm(d, cols=cols)
+        for split in ("val", "test", "stress"):
+            X, y = F.xy(d, split, cols)
+            p = pd.Series(m.predict(X, num_iteration=m.best_iteration_), index=y.index)
+            ape = (p - y).abs() / y * 100
+            off = pred.loc[y.index, "official"]
+            ape_off = (off - y).abs() / y * 100
+            nm = normal.reindex(y.index) == 1
+            day = y.index.normalize()
+            dm, pv = analysis.dm_test((ape.groupby(day).mean() - ape_off.groupby(day).mean()).to_numpy())
+            rows.append({"info": mode, "split": split, "best_iteration": int(m.best_iteration_),
+                         "mape": ape.mean(), "mape_normal": ape[nm].mean(), "mape_special": ape[~nm].mean(),
+                         "official_mape": ape_off.mean(), "dm_vs_official": dm, "p_vs_official": pv})
+    out = pd.DataFrame(rows)
+    out.round(4).to_csv(GATE_FILE, index=False)
+    return out
+
+
 def main() -> None:
     import sys
     from src import evaluate
 
     if "--ablation" in sys.argv:
         print(ablation().round(3).to_string(index=False))
+        return
+    if "--gate" in sys.argv:
+        print(gate_check().round(3).to_string(index=False))
         return
     out = run()
     print(f"LightGBM en iyi iterasyon: {out['best_iteration']} · deterministik: {out['deterministic']}")

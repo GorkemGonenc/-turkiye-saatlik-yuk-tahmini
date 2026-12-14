@@ -1,10 +1,12 @@
-# Geçici liste; 7. oturumda final Colab ortamının `pip freeze` çıktısından sabitlenecek.
-pandas>=2.2
-numpy>=1.26
-matplotlib>=3.8
-scikit-learn>=1.4
-scipy>=1.11
-holidays>=0.110
-lightgbm>=4.3
-keras>=3.0
-tensorflow>=2.16
+# Sonuçların 2026-12-14 tarihinde temiz bir ortamda birebir yeniden üretildiği sürümler (Python 3.13).
+# Colab'da notebook yalnızca holidays ve lightgbm'i sabitler; diğer paketler Colab'dakiyle çalışır.
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+scipy==1.18.1
+holidays==0.110
+lightgbm==4.7.0
+scikit-learn==1.10.0  # LightGBM'in LGBMRegressor arayüzü için
+keras==3.16.0
+tensorflow==2.22.0
+# notebook'u komut satırından çalıştırmak için: jupyter nbconvert (pip install jupyter)

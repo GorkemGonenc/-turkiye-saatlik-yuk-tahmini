@@ -19,7 +19,8 @@ Naive-24/168 → LightGBM → GRU (ana) + LSTM. Teslim: 3–5 sayfalık rapor + 
   yapılandırma ablasyonu `python -m src.deep --ablation` (~20 dk, yalnızca 2018 doğrulama)
 - Hata analizi: `python -m src.analysis` (yalnızca `predictions.csv`'den → figür 08–11, `results/error_*.csv`,
   `worst_days.csv`, `dm_tests.csv`, `error_analysis.md`; ~4 sn); LightGBM en yeni gözlem denemesi
-  `python -m src.models --ablation` (yalnızca 2018 doğrulama → `results/lgbm_ablation.csv`)
+  `python -m src.models --ablation` (yalnızca 2018 doğrulama → `results/lgbm_ablation.csv`);
+  bilgi anı sağlamlık testi `python -m src.models --gate` (GÖP 12:30 / D-2 kurguları → `results/lgbm_gate.csv`, ~6 sn)
 - Uçtan uca: `jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb`
   (Colab CPU'da < 30 dk hedefi; 2 çekirdek bulut CPU'da 5–7 dk)
 

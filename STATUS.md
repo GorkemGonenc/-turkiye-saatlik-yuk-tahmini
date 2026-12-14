@@ -1,6 +1,40 @@
 # STATUS — kod tarafının tek doğruluk kaynağı
 
-Son güncelleme: 2026-12-14 · Oturum 5/7 tamamlandı
+Son güncelleme: 2026-12-14 · Oturum 7/7 tamamlandı — proje teslime hazır
+
+## Oturum 6–7 — Rapor, sağlamlık testi ve teslim ✅
+
+**Yapılanlar**
+- **Rapor (Oturum 6):** Claude Docs'ta, yönergenin 9 başlıklı şablonuyla, A4'te 5 sayfa:
+  https://claude.ai/artifact/Uyffr9XzQEp3wRGLWoKSA2 (özel; paylaşımı kullanıcı yapar). PDF kopyası `report/rapor.pdf`.
+  Figürler 01, 04, 08, 09, 11 (sütun genişliğinin %65–70'i) + Tablo 1 (2019 test metrikleri). Tablo `metrics.csv`'den
+  yeniden hesaplanıp denetlendi (36/36 hücre aynı); diğer sayılar `error_analysis.md`, `eda_summary.md` ve
+  `lgbm_gate.csv` ile karşılaştırıldı.
+- **GÖP kapanışı doğrulandı:** teklifler D-1 12:30'a kadar (EPİAŞ GÖP süreçleri sayfası). Resmî Yük Tahmin Planı'nın
+  hazırlanma saati yayımlanmıyor.
+- **Yeni sağlamlık testi:** `python -m src.models --gate` (~6 sn) → `results/lgbm_gate.csv`; notebook Bölüm 5'in
+  sonunda bir hücre. Aynı LightGBM tarifi daha az bilgiyle; erken durdurma yalnızca 2018, model seçimi yok,
+  `metrics.csv` değişmedi.
+
+  | Bilgi anı | En yeni veri | 2018 doğr. MAPE | 2019 test MAPE | Resmî plan 2019 | DM p (2019) |
+  |---|---|---|---|---|---|
+  | `d24` (ana kurgu) | D-1 23:00 | %2,07 | %2,26 | %2,89 | < 0,001 |
+  | `gop` (GÖP kapanışı) | D-1 11:00 | %2,51 | %2,88 | %2,89 | 0,93 |
+  | `d2` (tutucu) | D-2 23:00 | %2,61 | %2,99 | %2,89 | 0,57 |
+
+  Bulgu: LightGBM'in resmî plana üstünlüğü D-1 12:00–23:00 arasındaki 12 saatlik ek veriden geliyor; GÖP bilgi anında
+  resmî planla eşit. Rapor ve README buna göre çerçevelendi.
+- **Temiz ortam (Oturum 7):** yeni venv (Python 3.13, pandas 3.1.2, numpy 2.5.5, TF 2.22, Keras 3.16, LightGBM 4.7,
+  scikit-learn 1.10, scipy 1.18, holidays 0.110) + üretilmiş sonuçları silinmiş temiz kopya: `nbconvert` uçtan uca
+  hatasız, 7,2 dk. Bütün CSV/MD çıktılar commit'tekiyle bayt düzeyinde aynı (`deep_histories.json`'da yalnızca süre
+  alanları farklı). PNG'ler yazı tipi rasterleştirmesinden ötürü piksel düzeyinde birkaç px farklı (veri aynı) →
+  repodaki figürler korundu.
+- **Colab benzeri ortam:** pandas 2.2.3, numpy 2.1.3, TF 2.21, scikit-learn 1.6.1, scipy 1.14, matplotlib 3.10:
+  hatasız, 6,7 dk; `metrics.csv` birebir aynı, `predictions.csv` en fazla 0,1 MWh (yazım yuvarlaması), DM p-değerleri
+  2·10⁻⁶ içinde. Bu testte scikit-learn'ün zorunlu olduğu görüldü (LightGBM `LGBMRegressor`).
+- `requirements.txt` sabitlendi (scikit-learn dahil). Notebook'un Colab hücresi `holidays==0.110` ve `lightgbm==4.7.0`
+  kuruyor (Colab'ın eski holidays sürümü tatil bayraklarını değiştirebilirdi).
+- README: rapor bağlantısı, bilgi anı bulgusu, `--gate` komutu, ortam notu. CLAUDE.md: `--gate` komutu.
 
 ## Oturum 5 — Değerlendirme ve hata analizi ✅
 
@@ -185,6 +219,9 @@ Son güncelleme: 2026-12-14 · Oturum 5/7 tamamlandı
 - (Oturum 5) 2020 aylık tüketim kıyası ortalama saatlik yükle (29 Şubat 2020 toplam kıyasını bozar).
 - (Oturum 5) PNG'ler proje bilgi tabanına araçla yüklenemiyor (yalnızca metin); bilgi tabanına metin çıktılar +
   figür kataloğu konur, PNG'ler GitHub'dan alınır.
+- (Oturum 6) Rapor 5 sayfa sınırı için figürler küçültüldü ve metin kısaltıldı; yazı boyutu ve kenar boşluğu değişmedi.
+- (Oturum 6) Bilgi anı testi rapora sağlamlık analizi olarak girdi; ana model ve test sonuçları değişmedi.
+- (Oturum 7) Final notebook temiz ortamda çıktılarıyla commit edildi; PDF rapor repoda `report/` altında.
 
 ## Metrikler
 
@@ -199,14 +236,11 @@ Kaynak: `results/metrics.csv` (`python -m src.models`, `python -m src.deep`). 20
 | GRU (3 tohum) | %2,64 | 992 | 1.389 | %2,99 ± 0,28 | %2,79 | %5,54 | %4,39 |
 | LSTM (3 tohum) | %2,72 | 973 | 1.287 | %2,94 ± 0,12 | %2,75 | %5,34 | %4,26 |
 
-## Sonraki adım — Oturum 6: 3–5 sayfalık rapor (Claude Projects, Docs)
+## Teslim
 
-- Girdiler proje bilgi tabanında (`claude/sonuclar/`): `metrics.csv`, `eda_summary.md`, `error_analysis.md`,
-  `Figür kataloğu.md` (11 figürün ne gösterdiği, ana sayıları, GitHub raw linkleri). PNG'ler repodan alınır
-  (`results/figures/`); proje bilgi tabanı araç üzerinden yalnızca metin kabul ediyor.
-- Yönergedeki şablon: problem, veri, veri analizi ve ön işleme, model/yöntem, eğitim, değerlendirme, hata analizi,
-  sonuç ve geliştirme önerileri; GitHub + Colab linki; 3–5 sayfa. Figür önerisi katalogda.
-- Önerilen figürler: 01, 04, 08, 09, 11 (yer kalırsa 10) + metrik tablosu. Geliştirme önerileri: en yeni gözlem
-  özelliği (doğrulama kanıtıyla), tatil süresi/uzatma bilgisi (bayramın kaçıncı günü, uzatma var/yok), tahmin edilmiş
-  hava verisi, saat bazlı birleşim (ilk saatler GRU, gün içi LightGBM).
-- Raporda doğrulanması gereken tek açık nokta: gün öncesi piyasası kapanış saati (~36 sa gerçek ufuk notu).
+- **Rapor:** Claude Docs (yukarıdaki bağlantı) · PDF `report/rapor.pdf` · Word ve PDF dışa aktarımları kullanıcıya iletildi.
+- **Kod:** https://github.com/GorkemGonenc/-turkiye-saatlik-yuk-tahmini ·
+  Colab: https://colab.research.google.com/github/GorkemGonenc/-turkiye-saatlik-yuk-tahmini/blob/main/notebooks/01_forecasting.ipynb
+- İsteğe bağlı açık işler: Colab rozetiyle gerçek Colab'da bir kez çalıştırma (Colab benzeri ortamda doğrulandı);
+  repo adındaki baştaki "-" (yeniden adlandırılırsa README rozeti, notebook klon satırı ve rapordaki iki bağlantı
+  güncellenir); rapor değişirse `report/rapor.pdf` yeniden dışa aktarılır.

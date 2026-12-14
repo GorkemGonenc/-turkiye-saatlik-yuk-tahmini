@@ -6,6 +6,8 @@ Türkiye'nin ulusal saatlik elektrik tüketimini (MWh) bir gün önceden, 24 saa
 makine/derin öğrenme projesi. Modeller sırasıyla naive-24 ve naive-168 taban çizgileri, LightGBM,
 GRU (ana derin model) ve LSTM. Sonuçlar EPİAŞ'ın **resmî Yük Tahmin Planı** ile de karşılaştırılıyor.
 
+**Proje raporu (5 sayfa):** [`report/rapor.pdf`](report/rapor.pdf)
+
 ## Kurgu
 
 - **Tahmin anı:** D günü 00:00; yalnızca D-1 23:00'a kadarki veri kullanılır. Doğrudan 24 çıktı.
@@ -19,8 +21,13 @@ GRU (ana derin model) ve LSTM. Sonuçlar EPİAŞ'ın **resmî Yük Tahmin Planı
 pip install -r requirements.txt
 python -m src.data                      # veri doğrulama raporu
 python -m src.analysis                  # hata analizi (mevcut predictions.csv'den, saniyeler)
+python -m src.models --gate             # bilgi anı sağlamlık testi (saniyeler)
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipynb
 ```
+
+Sonuçlar Python 3.13 ve `requirements.txt`'teki sürümlerle, 2 çekirdekli CPU'da üretildi (uçtan uca 5–7 dk, GPU
+gerekmez). Colab'da notebook depoyu klonlar ve yalnızca `holidays` ile `lightgbm`'i sabitler; Colab'ın TensorFlow
+sürümü farklıysa GRU/LSTM metrikleri son basamaklarda farklılaşabilir.
 
 ## Sonuçlar
 
@@ -41,6 +48,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_forecasting.ipy
 
 - **LightGBM resmî planı geçiyor:** 2019 MAPE %2,26'ya karşı %2,89. Fark Diebold–Mariano testinde anlamlı
   (p < 0,001). GRU ve LSTM resmî planla başa baş (p ≥ 0,5).
+- **Ama üstünlük bilgi anından geliyor:** gün öncesi piyasasına teklifler D-1 12:30'da kapanıyor. Aynı LightGBM
+  yalnızca D-1 11:00'a kadarki veriyle eğitilince 2019 MAPE'si %2,88 (resmî %2,89, p = 0,93); yalnızca D-2 sonuna
+  kadarki veriyle %2,99. Model seçimi yapılmadı, ana sonuçlar değişmedi (`python -m src.models --gate`,
+  [`results/lgbm_gate.csv`](results/lgbm_gate.csv)).
 - **Saat (ufuk):** 00–05 saatlerinde GRU %1,16, LightGBM %1,85. Derin modeller D-1 23:00'ı görüyor; LightGBM'in en
   yeni gecikmesi `lag_24`. 09–15 saatlerinde sıralama tersine dönüyor: LightGBM %3,06, GRU %5,35.
 - **Özel günler zayıf nokta:** bayram günlerinde LightGBM %7,42, resmî plan %3,88. Özel günlerdeki fark yalnızca
